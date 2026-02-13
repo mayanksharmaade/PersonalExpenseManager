@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersonalExpenseManager", "PersonalExpenseManager\PersonalExpenseManager.csproj", "{20D77081-2E85-4F8E-98B2-2F90D623EC6B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersonalExpenseManager.ML", "PersonalExpenseManager.ML\PersonalExpenseManager.ML.csproj", "{426992DC-9628-484E-8CAE-C15889559772}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{20D77081-2E85-4F8E-98B2-2F90D623EC6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20D77081-2E85-4F8E-98B2-2F90D623EC6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20D77081-2E85-4F8E-98B2-2F90D623EC6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20D77081-2E85-4F8E-98B2-2F90D623EC6B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{426992DC-9628-484E-8CAE-C15889559772}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{426992DC-9628-484E-8CAE-C15889559772}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{426992DC-9628-484E-8CAE-C15889559772}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{426992DC-9628-484E-8CAE-C15889559772}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6F460AA0-993B-443D-BAAB-7835BF6881AA}
+	EndGlobalSection
+EndGlobal

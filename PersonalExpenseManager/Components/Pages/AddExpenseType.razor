@@ -1,0 +1,153 @@
+﻿
+@page "/AddExpenseType"
+
+
+
+
+
+@page "/add-expense"
+
+<h3 class="mb-4">Manage Expenses</h3>
+
+<div class="row">
+
+    <!-- LEFT COLUMN: ADD EXPENSE FORM -->
+    <div class="col-md-5">
+        <div class="card shadow-sm p-4">
+            <h5>Add Expense</h5>
+            <hr />
+
+            <EditForm Model="@expenseModel">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <!-- Expense Name -->
+                <div class="mb-3">
+                    <label class="form-label">Expense Name</label>
+                    <InputText class="form-control" @bind-Value="expenseModel.ExpenseName" />
+                </div>
+
+                <!-- Amount -->
+                <div class="mb-3">
+                    <label class="form-label">Amount</label>
+                    <InputNumber class="form-control" @bind-Value="expenseModel.Amount" />
+                </div>
+
+                <!-- Category -->
+                <div class="mb-3">
+                    <label class="form-label">Category</label>
+                    <InputText class="form-control" @bind-Value="expenseModel.Category" />
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <InputTextArea class="form-control" rows="3" @bind-Value="expenseModel.Description" />
+                </div>
+
+                <!-- Is Active -->
+                <div class="form-check form-switch mb-3">
+                    <InputCheckbox class="form-check-input" @bind-Value="expenseModel.IsActive" />
+                    <label class="form-check-label">Is Active</label>
+                </div>
+
+                <button class="btn btn-primary" @onclick="AddExpense">Add Expense</button>
+            </EditForm>
+        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: EXPENSE GRID -->
+    <div class="col-md-7">
+        <div class="card shadow-sm p-4">
+            <h5>Expense List</h5>
+            <hr />
+
+            <table class="table table-bordered table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Amount</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th style="width: 150px;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var exp in expenses)
+                    {
+                        <tr>
+                            <td>@exp.ExpenseName</td>
+                            <td>@exp.Amount</td>
+                            <td>@exp.Category</td>
+                            <td>
+                                @if (exp.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Disabled</span>
+                                }
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning me-2" @onclick="() => ToggleStatus(exp)">
+                                    @(exp.IsActive ? "Disable" : "Enable")
+                                </button>
+
+                                <button class="btn btn-sm btn-danger" @onclick="() => DeleteExpense(exp)">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!expenses.Any())
+            {
+                <p class="text-muted">No expenses added yet.</p>
+            }
+        </div>
+    </div>
+
+</div>
+
+@code {
+    private ExpenseModel expenseModel = new();
+    private List<ExpenseModel> expenses = new();
+
+    private void AddExpense()
+    {
+        expenses.Add(new ExpenseModel
+        {
+            ExpenseName = expenseModel.ExpenseName,
+            Amount = expenseModel.Amount,
+            Category = expenseModel.Category,
+            Description = expenseModel.Description,
+            IsActive = expenseModel.IsActive
+        });
+
+        expenseModel = new(); // reset form
+    }
+
+    private void DeleteExpense(ExpenseModel exp)
+    {
+        expenses.Remove(exp);
+    }
+
+    private void ToggleStatus(ExpenseModel exp)
+    {
+        exp.IsActive = !exp.IsActive;
+    }
+
+    public class ExpenseModel
+    {
+        public string ExpenseName { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
+    }
+}
+

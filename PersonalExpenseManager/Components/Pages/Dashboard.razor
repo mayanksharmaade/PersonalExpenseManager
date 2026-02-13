@@ -1,0 +1,242 @@
+﻿
+@page "/dashboard"
+
+@using PersonalExpenseManager.Shared.DTOs
+@using PersonalExpenseManager.Services
+
+
+@inject IFinanceService FinanceService
+
+
+<PageTitle>Family Finance Dashboard</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>Family Finance Dashboard</h2>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5>Total Income</h5>
+                    <h3>$@totalIncome.ToString("N0")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5>Total Expenses</h5>
+                    <h3>$@totalExpenses.ToString("N0")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>Net Savings</h5>
+                    <h3>$@(totalIncome - totalExpenses)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5>Predicted Next Month</h5>
+                    <h3>$@predictedExpenses.ToString("N0")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Family Members Overview -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Family Members Financial Overview</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Member</th>
+                                <th>Relationship</th>
+                                <th>Employment</th>
+                                <th>Income</th>
+                                <th>Expenses</th>
+                                <th>Net</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var member in familyMembers)
+                            {
+                                <tr>
+                                    <td>@member.Name</td>
+                                    <td>@member.Relationship</td>
+                                    <td>@member.EmploymentType</td>
+                                    <td>$@member.TotalIncome.ToString("N0")</td>
+                                    <td>$@member.TotalExpenses.ToString("N0")</td>
+                                    <td class="@(member.NetAmount >= 0 ? "text-success" : "text-danger")">
+                                        $@member.NetAmount.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Add Income</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="newIncome" OnValidSubmit="AddIncomeAsync">
+                        <div class="mb-3">
+                            <label class="form-label">Member</label>
+                            <InputSelect @bind-Value="newIncome.MemberId" class="form-select">
+                                <option value="">Select Member</option>
+                                @foreach (var member in familyMembers)
+                                {
+                                    <option value="@member.MemberId">@member.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount</label>
+                            <InputNumber @bind-Value="newIncome.Amount" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <InputSelect @bind-Value="newIncome.CategoryId" class="form-select">
+                                @foreach (var category in incomeCategories)
+                                {
+                                    <option value="@category.CategoryId">@category.CategoryName</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <InputText @bind-Value="newIncome.Description" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Income</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Add Expense</h5>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="newExpense" OnValidSubmit="AddExpenseAsync">
+                        <div class="mb-3">
+                            <label class="form-label">Member</label>
+                            <InputSelect @bind-Value="newExpense.MemberId" class="form-select">
+                                <option value="">Select Member</option>
+                                @foreach (var member in familyMembers)
+                                {
+                                    <option value="@member.MemberId">@member.Name</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount</label>
+                            <InputNumber @bind-Value="newExpense.Amount" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Category</label>
+                            <InputSelect @bind-Value="newExpense.CategoryId" class="form-select">
+                                @foreach (var category in expenseCategories)
+                                {
+                                    <option value="@category.CategoryId">@category.CategoryName</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <InputText @bind-Value="newExpense.Description" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-danger">Add Expense</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<FamilyMemberDTO> familyMembers = new();
+    private List<IncomeCategoryDTO> incomeCategories = new();
+    private List<ExpenseCategoryDTO> expenseCategories = new();
+
+    private decimal totalIncome = 0;
+    private decimal totalExpenses = 0;
+    private decimal predictedExpenses = 0;
+
+    private CreateIncomeDTO newIncome = new();
+    private CreateExpenseDTO newExpense = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboardData();
+        var monthlyReport = await FinanceService.GetMonthlyReportAsync(2026, 01);
+        totalIncome = monthlyReport.TotalIncome;
+        totalExpenses = monthlyReport.TotalExpenses;
+    }
+
+    private async Task LoadDashboardData()
+    {
+        familyMembers = (await FinanceService.GetFamilyMembersAsync()).ToList();
+        incomeCategories = (await FinanceService.GetIncomeCategoriesAsync()).ToList();
+        expenseCategories = (await FinanceService.GetExpenseCategoriesAsync()).ToList();
+
+        var currentMonth = DateTime.Now.Month;
+        var currentYear = DateTime.Now.Year;
+
+        var monthlyReport = await FinanceService.GetMonthlyReportAsync(currentYear, currentMonth);
+        totalIncome = monthlyReport.TotalIncome;
+        totalExpenses = monthlyReport.TotalExpenses;
+
+       
+        if (familyMembers.Any())
+        {
+            
+        }
+    }
+
+    private async Task AddIncomeAsync()
+    {
+        if (newIncome.MemberId > 0 && newIncome.CategoryId > 0 && newIncome.Amount > 0)
+        {
+            await FinanceService.AddIncomeAsync(newIncome);
+            newIncome = new CreateIncomeDTO();
+            await LoadDashboardData();
+            StateHasChanged();
+        }
+    }
+
+    private async Task AddExpenseAsync()
+    {
+        if (newExpense.MemberId > 0 && newExpense.CategoryId > 0 && newExpense.Amount > 0)
+        {
+            await FinanceService.AddExpenseAsync(newExpense);
+           newExpense = new CreateExpenseDTO();
+            await LoadDashboardData();
+            StateHasChanged();
+        }
+    }
+}
+

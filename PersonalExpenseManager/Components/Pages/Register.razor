@@ -1,0 +1,53 @@
+﻿@page "/Register"
+
+<h3 class="mb-4">Register</h3>
+
+<div class="card shadow-sm p-4" style="max-width: 500px;">
+    <EditForm Model="@registerModel">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <!-- Full Name -->
+        <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <InputText class="form-control" @bind-Value="registerModel.FullName" />
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="registerModel.Email" />
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <InputText type="password" class="form-control" @bind-Value="registerModel.Password" />
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-3">
+            <label class="form-label">Confirm Password</label>
+            <InputText type="password" class="form-control" @bind-Value="registerModel.ConfirmPassword" />
+        </div>
+
+        <button class="btn btn-success w-100 mb-3">Register</button>
+
+        <div class="text-center">
+            <a href="/login">Already have an account? Login</a>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    private RegisterModel registerModel = new();
+
+    public class RegisterModel
+    {
+        public string FullName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}
+

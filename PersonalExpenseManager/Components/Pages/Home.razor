@@ -1,0 +1,69 @@
+﻿@page "/"
+
+
+@using System.ComponentModel.DataAnnotations
+@using PersonalExpenseManager.Services
+@using PersonalExpenseManager.Shared.DTOs
+@inject NavigationManager Navigation
+@inject IAuthService Authservice
+
+<div class="container d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow-lg p-4" style="width: 400px; border-radius: 15px;">
+        <h3 class="text-center mb-4">Welcome Back</h3>
+
+        <EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <InputText @bind-Value="loginModel.Email" class="form-control" placeholder="name@example.com" />
+                <ValidationMessage For="@(() => loginModel.Email)" class="text-danger" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <InputText @bind-Value="loginModel.Password" type="password" class="form-control" />
+                <ValidationMessage For="@(() => loginModel.Password)" class="text-danger" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger p-2 small">@errorMessage</div>
+            }
+
+            <button type="submit" class="btn btn-primary w-100 py-2 mt-2" disabled="@isSubmitting">
+                @if (isSubmitting)
+                {
+                    <span class="spinner-border spinner-border-sm me-2"></span>
+                }
+                Sign In
+            </button>
+            <div class="d-flex justify-content-between">
+                <a href="/Register">Create Account</a>
+                <a href="/ForgotPassword">Forgot Password?</a>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private LoginDTO loginModel = new LoginDTO();
+    private string errorMessage;
+    private bool isSubmitting;
+
+    private async Task HandleLogin()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+
+        var result = await Authservice.LoginAsync(loginModel);
+        if(result.User!=null)
+            Navigation.NavigateTo("/dashboard");
+        else
+            errorMessage = "Can't Log in ";
+
+        isSubmitting = false;
+    }
+    
+    
+}

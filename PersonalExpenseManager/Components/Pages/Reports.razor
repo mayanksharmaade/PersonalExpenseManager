@@ -1,0 +1,203 @@
+﻿@page "/reports"
+
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using PersonalExpenseManager.Services
+@using PersonalExpenseManager.Shared.DTOs
+
+
+@inject IFinanceService FinanceService
+@inject IJSRuntime JSRuntime
+
+<PageTitle>Financial Reports</PageTitle>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2>Financial Reports & Analytics</h2>
+        </div>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">From Date</label>
+                            <input type="date" @bind="startDate" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">To Date</label>
+                            <input type="date" @bind="endDate" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Member</label>
+                            <select @bind="selectedMemberId" class="form-select">
+                                <option value="0">All Members</option>
+                                @foreach (var member in familyMembers)
+                                {
+                                    <option value="@member.MemberId">@member.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-primary mt-4" @onclick="GenerateReport">Generate Report</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Income vs Expenses</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="incomeExpenseChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Expense Categories</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="expenseCategoryChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Tables -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Detailed Transactions</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Member</th>
+                                <th>Category</th>
+                                <th>Description</th>
+                                <th>Income</th>
+                                <th>Expense</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var transaction in transactions)
+                            {
+                                <tr>
+                                    <td>@transaction.Date.ToString("dd/MM/yyyy")</td>
+                                    <td>@transaction.MemberName</td>
+                                    <td>@transaction.Category</td>
+                                    <td>@transaction.Description</td>
+                                    <td class="text-success">
+                                        @(transaction.Type == "Income" ? "$" + transaction.Amount.ToString("N0") : "")
+                                    </td>
+                                    <td class="text-danger">
+                                        @(transaction.Type == "Expense" ? "$" + transaction.Amount.ToString("N0") : "")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime startDate = DateTime.Now.AddMonths(-1);
+    private DateTime endDate = DateTime.Now;
+    private int selectedMemberId = 0;
+
+    private List<FamilyMemberDTO> familyMembers = new();
+    private List<TransactionDTO> transactions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        familyMembers = (await FinanceService.GetFamilyMembersAsync()).ToList();
+        await GenerateReport();
+    }
+    private bool _chartsInitialized = false;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await CreateCharts();
+            _chartsInitialized = true;
+        }
+    }
+
+    private async Task GenerateReport()
+    {
+        var allIncomes = await FinanceService.GetIncomesByDateRangeAsync(startDate, endDate);
+        var allExpenses = await FinanceService.GetExpensesByDateRangeAsync(startDate, endDate);
+
+        transactions = new List<TransactionDTO>();
+
+        foreach (var income in allIncomes)
+        {
+            if (selectedMemberId == 0 || income.MemberId == selectedMemberId)
+            {
+                transactions.Add(new TransactionDTO
+                {
+                    Date = income.IncomeDate,
+                    MemberName = income.MemberName,
+                    Category = income.CategoryName,
+                    Description = income.Description,
+                    Amount = income.Amount,
+                    Type = "Income"
+                });
+            }
+        }
+
+        foreach (var expense in allExpenses)
+        {
+            if (selectedMemberId == 0 || expense.MemberId == selectedMemberId)
+            {
+                transactions.Add(new TransactionDTO
+                {
+                    Date = expense.ExpenseDate,
+                    MemberName = expense.MemberName,
+                    Category = expense.CategoryName,
+                    Description = expense.Description,
+                    Amount = expense.Amount,
+                    Type = "Expense"
+                });
+            }
+        }
+
+        transactions = transactions.OrderByDescending(t => t.Date).ToList();
+
+        StateHasChanged();
+        await CreateCharts();
+    }
+   
+    
+    private async Task CreateCharts()
+    {
+        var incomeData = transactions.Where(t => t.Type == "Income").Sum(t => t.Amount);
+        var expenseData = transactions.Where(t => t.Type == "Expense").Sum(t => t.Amount);
+
+          await JSRuntime.InvokeVoidAsync("createIncomeExpenseChart", incomeData, expenseData); 
+
+        var categoryData = transactions.Where(t => t.Type == "Expense")
+            .GroupBy(t => t.Category)
+            .Select(g => new { Category = g.Key, Amount = g.Sum(x => x.Amount) })
+            .ToList();
+
+        await JSRuntime.InvokeVoidAsync("createExpenseCategoryChart", categoryData);
+    }
+}
